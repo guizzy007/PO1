@@ -1,3 +1,5 @@
+package backend;
+
 public abstract class Habitante extends User {
     private String profissao;
     private String colonia;
