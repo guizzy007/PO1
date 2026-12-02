@@ -1,33 +1,48 @@
 package backend;
 
-public class GestorColonia extends user {
-    private String coloniaGerida;
-    private int missoesVisionadas;
+import java.util.ArrayList;
+import java.util.List;
 
-    public GestorColonia(String nomeCompleto, String email, String profissao, String colonia, String coloniaGerida, String pass) {
-        super(nomeCompleto, email, profissao, colonia, pass);
+public class GestorColonia extends User {
+    private Colonia coloniaGerida;
+    private List<Missao> missoesSupervisionadas;
+
+    public GestorColonia(String nomeCompleto, String email, String pass, Colonia coloniaGerida) {
+        super(nomeCompleto, email, pass);
         this.coloniaGerida = coloniaGerida;
-        this.missoesVisionadas = 0;
+        this.missoesSupervisionadas = new ArrayList<>();
     }
 
-    public String getColoniaGerida() {
+    public Colonia getColoniaGerida() {
         return coloniaGerida;
     }
 
-    public void setColoniaGerida(String coloniaGerida) {
+    public void setColoniaGerida(Colonia coloniaGerida) {
         this.coloniaGerida = coloniaGerida;
     }
 
-    public int getMissoesVisionadas() {
-        return missoesVisionadas;
+    // Devolve o total de missões supervisionadas pelo gestor
+    public int getNumeroMissoesSupervisionadas() {
+        return missoesSupervisionadas.size();
     }
 
-    public void setMissoesVisionadas(int missoesVisionadas) {
-        this.missoesVisionadas = missoesVisionadas;
+    public List<Missao> getMissoesSupervisionadas() {
+        return missoesSupervisionadas;
+    }
+
+    public void adicionarMissao(Missao missao) {
+        if (missao != null && !missoesSupervisionadas.contains(missao)) {
+            missoesSupervisionadas.add(missao);
+        }
+    }
+
+    public void removerMissao(Missao missao) {
+        missoesSupervisionadas.remove(missao);
     }
 
     @Override
-    public String toString() {              //para mostrar os dados do gestor
-        return super.toString() + " | Colónia Gerida: " + coloniaGerida + " | Missões Visionadas: " + missoesVisionadas;
+    public String toString() {
+        String nomeColonia = (coloniaGerida != null) ? coloniaGerida.getNome() : "Sem colónia atribuída";
+        return super.toString() + " | Colónia Gerida: " + nomeColonia + " | Missões Supervisionadas: " + getNumeroMissoesSupervisionadas();
     }
 }
