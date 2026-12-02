@@ -52,4 +52,9 @@ public abstract class User implements Serializable {
     public void setPass(String pass) {
         this.pass = pass;
     }
+
+    @Override
+    public String toString() {                  //para mostrar os dados do user 
+        return "ID: " + id + " | Nome: " + nomeCompleto + " | Email: " + email;
+    }
 }

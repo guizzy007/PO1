@@ -1,10 +1,10 @@
-package backend;
+package backend;    
 
 public class Engenheiro extends Habitante{
     private String especialidade;
 
-    public Engenheiro(String nomeCompleto, String email, String profissao, String colonia, String especialidade) {
-        super(nomeCompleto, email, profissao, colonia);
+    public Engenheiro(String nomeCompleto, String email, String profissao, String colonia, String especialidade, String pass) {
+        super(nomeCompleto, email, profissao, colonia, pass);
         this.especialidade = especialidade;
     }
 
@@ -14,5 +14,10 @@ public class Engenheiro extends Habitante{
 
     public void setEspecialidade(String especialidade) {
         this.especialidade = especialidade;
+    }
+
+    @Override
+    public String toString() {              //para mostrar os dados do engenheiro
+        return super.toString() + " | Especialidade: " + especialidade;
     }
 }

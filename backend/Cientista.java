@@ -4,8 +4,8 @@ public class Cientista extends Habitante {
     private String areaCientifica;
 
     // Construtor q define automaticamente a profissão como "Cientista" ou recebe-a por parâmetro
-    public Cientista(String nomeCompleto, String email, String colonia, String areaCientifica) {
-        super(nomeCompleto, email, "Cientista", colonia);
+    public Cientista(String nomeCompleto, String email, String colonia, String areaCientifica, String pass) {
+        super(nomeCompleto, email, "Cientista", colonia, pass);
         this.areaCientifica = areaCientifica;
     }
 

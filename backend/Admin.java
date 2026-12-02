@@ -1,7 +1,7 @@
 package backend;
 
 public class Admin extends User{
-    public Admin(String nomeCompleto, String email) {
-        super(nomeCompleto, email);
+    public Admin(String nomeCompleto, String email, String pass) {
+        super(nomeCompleto, email, pass);
     }
 }

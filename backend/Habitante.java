@@ -4,8 +4,8 @@ public abstract class Habitante extends User {
     private String profissao;
     private String colonia;
 
-    protected Habitante(String nomeCompleto, String email, String profissao, String colonia) {
-        super(nomeCompleto, email);
+    protected Habitante(String nomeCompleto, String email, String profissao, String colonia, String pass) {
+        super(nomeCompleto, email, pass);
         this.profissao = profissao;
         this.colonia = colonia;
     }
@@ -24,5 +24,10 @@ public abstract class Habitante extends User {
 
     public void setColonia(String colonia) {
         this.colonia = colonia;
+    }
+
+    @Override
+    public String toString() {      //para mostrar os dados do habitante
+        return super.toString() + " | Profissão: " + profissao + " | Colónia: " + colonia;
     }
 }
