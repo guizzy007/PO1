@@ -1,12 +1,12 @@
 package frontend;
 
-import backend.Admin;
-import backend.Cientista;
-import backend.Colonia;
-import backend.Engenheiro;
-import backend.Explorador;
-import backend.Habitante;
-import backend.User;
+import backend.modelos.Admin;
+import backend.modelos.Cientista;
+import backend.modelos.Colonia;
+import backend.modelos.Engenheiro;
+import backend.modelos.Explorador;
+import backend.modelos.Habitante;
+import backend.modelos.User;
 import java.util.ArrayList;
 
 /**

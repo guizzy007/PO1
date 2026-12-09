@@ -1,4 +1,4 @@
-package backend;
+package backend.modelos;
 
 // Enum restringe o estado apenas às 3 opções válidas do enunciado (já é Serializable por defeito)
 public enum EstadoMissao {

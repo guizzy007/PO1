@@ -1,4 +1,4 @@
-package backend;
+package backend.modelos;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -30,7 +30,7 @@ public Descoberta(Missao missaoAssociada, Habitante habitanteResponsavel, String
         this.dataDescoberta = dataDescoberta;
         this.descricao = descricao;
 
-        habitanteResponsavel.adicionarDescoberta(this);
+       // habitanteResponsavel.adicionarDescoberta(this);
 }
 
 public static void atualizarProximoId(int maiorId) { // repõe o contador após ler os dados do ficheiro para não repetir IDs

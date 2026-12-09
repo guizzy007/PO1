@@ -1,4 +1,4 @@
-package backend;    
+package backend.modelos;    
 
 public class Engenheiro extends Habitante{
     private String especialidade;

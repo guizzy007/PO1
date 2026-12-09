@@ -1,5 +1,5 @@
 //classe abstrata pq todos os novos tps vao ter tipos especificos
-package backend;
+package backend.modelos;
 import java.util.concurrent.atomic.AtomicInteger; //para gerar ids  
 import java.io.Serializable; // para gravar em ficheiros binários
 

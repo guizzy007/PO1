@@ -1,9 +1,9 @@
 package frontend;
 
-import backend.Cientista;
-import backend.Engenheiro;
-import backend.Habitante;
-import backend.User;
+import backend.modelos.Cientista;
+import backend.modelos.Engenheiro;
+import backend.modelos.Habitante;
+import backend.modelos.User;
 import java.util.ArrayList;
 
 /**

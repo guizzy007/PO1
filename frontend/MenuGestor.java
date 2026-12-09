@@ -1,6 +1,6 @@
 package frontend;
 
-import backend.User;
+import backend.modelos.User;
 
 /**
  * Menu de interação em modo de texto para Gestores de Colónia.

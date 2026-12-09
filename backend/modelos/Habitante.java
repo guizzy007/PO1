@@ -1,4 +1,4 @@
-package backend;
+package backend.modelos;
 
 public abstract class Habitante extends User {
     private String profissao;

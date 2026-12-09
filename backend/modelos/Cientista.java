@@ -1,4 +1,4 @@
-package backend;
+package backend.modelos;
 
 public class Cientista extends Habitante {
     private String areaCientifica;
