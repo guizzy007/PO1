@@ -2,7 +2,7 @@ package backend.modelos;
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract class Habitante extends User {
+public abstract class Habitante extends User implements ComEstatisticas {
     private String profissao;
     private Colonia colonia;
     private List<Missao> missoes;
@@ -68,6 +68,12 @@ public abstract class Habitante extends User {
             }
         }
         return total;
+    }
+
+    @Override
+    public String obterResumoEstatisticas() {
+        return "Missões realizadas: " + getNumeroMissoesRealizadas()
+                + " | Descobertas registadas: " + getNumeroDescobertasRegistadas();
     }
 
     @Override

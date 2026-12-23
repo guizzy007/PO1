@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.io.Serializable;
 
-public class Colonia implements Serializable {
+public class Colonia implements Serializable, Ids, ComEstatisticas {
     private static final AtomicInteger PROXIMO_ID = new AtomicInteger(1); //gerar ids auto
 
     private final int id;
@@ -14,6 +14,9 @@ public class Colonia implements Serializable {
     private List<Missao> missoes;
 
     public Colonia(String nome, String planeta) {
+        if (nome == null || nome.isBlank() || planeta == null || planeta.isBlank()) {
+            throw new IllegalArgumentException("O nome da colónia e o planeta são obrigatórios.");
+        }
         this.id = PROXIMO_ID.getAndIncrement();
         this.nome = nome;
         this.planeta = planeta;
@@ -88,6 +91,13 @@ public class Colonia implements Serializable {
             }
         }
         return concluidas;
+    }
+
+    @Override
+    public String obterResumoEstatisticas() {
+        return "Habitantes: " + habitantes.size()
+                + " | Missões: " + missoes.size()
+                + " | Missões Concluídas: " + getNumeroMissoesConcluidas();
     }
 
     @Override

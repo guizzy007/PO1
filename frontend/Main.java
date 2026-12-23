@@ -3,18 +3,24 @@ package frontend;
 import backend.modelos.Admin;
 import backend.modelos.Cientista;
 import backend.modelos.Colonia;
+import backend.modelos.Descoberta;
+import backend.modelos.Engenheiro;
+import backend.modelos.EstadoMissao;
+import backend.modelos.Explorador;
 import backend.modelos.GestorColonia;
 import backend.modelos.Habitante;
+import backend.modelos.Missao;
 import backend.modelos.User;
+import java.time.LocalDate;
 import java.util.ArrayList;
 
-/**
- * Ponto de entrada da aplicação em modo de texto (front-end).
- */
+
+// main do frontend 
+ 
 public class Main {
 
     public static void main(String[] args) {
-        // TODO: Carregar estado guardado em ficheiro quando a persistência no backend existir.
+        // todo: carregar dados do ficheiro qd houver persistencia
         ArrayList<User> utilizadores = criarDadosIniciais();
 
         try {
@@ -29,9 +35,12 @@ public class Main {
         do {
             Consola.titulo("Gestão de Colónias Planetárias");
             System.out.println("Contas de teste disponíveis:");
-            System.out.println("  Admin:     admin@colonia.pt  (pass: admin123)");
-            System.out.println("  Gestor:    gestor@colonia.pt (pass: gestor123)");
-            System.out.println("  Cientista: ana@colonia.pt    (pass: 1234)");
+            System.out.println("  Admin:      joao@gmail.com   (pass: 6767)");
+            System.out.println("  Gestor:     gui@gmail.com    (pass: 6767)");
+            System.out.println("  Cientista:  afonso@gmail.com (pass: 1234)");
+            System.out.println("  Engenheiro: marta@gmail.com  (pass: 1234)");
+            System.out.println("  Explorador: diogo@gmail.com  (pass: 1234)");
+            System.out.println("  Gestor 2:   ines@gmail.com   (pass: 6767)");
             System.out.println();
             System.out.println("1. Autenticar-se");
             System.out.println("0. Sair");
@@ -41,7 +50,7 @@ public class Main {
             if (opcao == 1) {
                 autenticar(utilizadores);
             } else {
-                // TODO: Guardar estado do sistema em ficheiro antes de sair.
+                // todo: gravar dados no ficheiro antes de sair
                 System.out.println("A sair do sistema. Até breve!");
             }
         } while (opcao != 0);
@@ -59,7 +68,7 @@ public class Main {
             return;
         }
 
-        // Encaminha o utilizador para o menu correspondente ao seu perfil.
+        // encaminha o user para o menu correspondente
         if (autenticado instanceof Admin admin) {
             new MenuAdmin(admin, utilizadores).mostrar();
         } else if (autenticado instanceof GestorColonia gestor) {
@@ -88,12 +97,34 @@ public class Main {
     }
 
     private static ArrayList<User> criarDadosIniciais() {
-        // Dados de arranque temporários para testar o front-end sem persistência em ficheiro.
+        // dados iniciais so pra testar sem ficheiro
         ArrayList<User> lista = new ArrayList<>();
-        Colonia coloniaInicial = new Colonia("Alpha-1", "Marte");
-        lista.add(new Admin("Administrador Principal", "admin@colonia.pt", "admin123"));
-        lista.add(new GestorColonia("Carlos Mendes", "gestor@colonia.pt", "gestor123", coloniaInicial));
-        lista.add(new Cientista("Ana Silva", "ana@colonia.pt", coloniaInicial, "Astrobiologia", "1234"));
+        Colonia coloniaAlpha = new Colonia("Alpha-1", "Marte");
+        Colonia coloniaBeta = new Colonia("Beta-2", "Europa");
+
+        Admin joao = new Admin("João Cruz", "joao@gmail.com", "6767");
+        GestorColonia gui = new GestorColonia("Gui", "gui@gmail.com", "6767", coloniaAlpha);
+        Cientista afonso = new Cientista("Afonso", "afonso@gmail.com", coloniaAlpha, "Astrobiologia", "1234");
+        Engenheiro marta = new Engenheiro("Marta Silva", "marta@gmail.com", "Engenheiro", coloniaAlpha, "Propulsão", "1234");
+        Explorador diogo = new Explorador("Diogo Alves", "diogo@gmail.com", "Explorador", coloniaBeta, "1234");
+        GestorColonia ines = new GestorColonia("Inês Costa", "ines@gmail.com", "6767", coloniaBeta);
+
+        coloniaAlpha.adicionarHabitante(afonso);
+        coloniaAlpha.adicionarHabitante(marta);
+        coloniaBeta.adicionarHabitante(diogo);
+
+        Missao missao1 = new Missao("Exploração Norte", "Analisar amostras de solo marciano", gui, coloniaAlpha);
+        missao1.adicionarMembro(afonso);
+        missao1.adicionarMembro(marta);
+        missao1.setEstado(EstadoMissao.EM_CURSO);
+        new Descoberta(missao1, afonso, "Água", LocalDate.of(2026, 12, 10), "Vestígios de gelo subterrâneo");
+
+        lista.add(joao);
+        lista.add(gui);
+        lista.add(afonso);
+        lista.add(marta);
+        lista.add(diogo);
+        lista.add(ines);
         return lista;
     }
 }

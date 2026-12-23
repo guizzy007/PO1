@@ -6,10 +6,8 @@ import backend.modelos.Habitante;
 import backend.modelos.User;
 import java.util.ArrayList;
 
-/**
- * Menu de interação em modo de texto para utilizadores do tipo Habitante.
- */
-public class MenuHabitante {
+// menu para os habitantes
+public class MenuHabitante implements Menu {
     private final Habitante habitante;
     private final ArrayList<User> utilizadores;
 
@@ -106,9 +104,7 @@ public class MenuHabitante {
         }
     }
 
-    /**
-     * Submenu para o habitante consultar as missões em que participa.
-     */
+    // submenu pra ver as missoes onde participa
     private void verMissoes() {
         int opcao;
         do {
@@ -122,33 +118,31 @@ public class MenuHabitante {
 
             switch (opcao) {
                 case 1 -> {
-                    // TODO: Filtrar a lista global de missões onde 'habitante' é participante.
+                    // todo: listar missoes onde o habitante ta metido
                     System.out.println("Ainda não existem missões ligadas ao backend.");
                     Consola.pausar();
                 }
                 case 2 -> {
-                    // TODO: Mostrar apenas missões em curso onde 'habitante' participa.
+                    // todo: mostrar so missoes em curso
                     System.out.println("Em desenvolvimento: filtro de missões em curso aguarda ligação ao backend.");
                     Consola.pausar();
                 }
                 case 3 -> {
-                    // TODO: Mostrar apenas missões concluídas onde 'habitante' participou.
+                    // todo: mostrar so missoes concluidas
                     System.out.println("Em desenvolvimento: filtro de missões concluídas aguarda ligação ao backend.");
                     Consola.pausar();
                 }
                 case 0 -> {
-                    // Volta ao menu principal do habitante.
+                    // volta ao menu do habitante
                 }
             }
         } while (opcao != 0);
     }
 
-    /**
-     * Apresenta um resumo das estatísticas individuais do habitante.
-     */
+    // mostra stats pessoais do habitante
     private void consultarEstatisticas() {
         Consola.titulo("Estatísticas Pessoais");
-        // TODO: Calcular automaticamente a partir das classes Missao e Descoberta no backend.
+        // todo: calcular isto a partir das missoes e descobertas
         System.out.println("Missões planeadas:      0 (aguarda integração com Missao)");
         System.out.println("Missões em curso:       0 (aguarda integração com Missao)");
         System.out.println("Missões concluídas:     0 (aguarda integração com Missao)");

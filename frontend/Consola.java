@@ -2,10 +2,9 @@ package frontend;
 
 import java.util.Scanner;
 
-/**
- * Utilitário para entrada e saída de dados em modo de texto.
- * Garante leitura robusta sem falhas por entradas inválidas.
- */
+
+ // entrada e saida de dados em texto
+ 
 public class Consola {
     private static final Scanner SCANNER = new Scanner(System.in);
 

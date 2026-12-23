@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.ArrayList;
 
 
-public class Missao implements Serializable {
+public class Missao implements Serializable, Ids {
     private static final AtomicInteger PROXIMO_ID = new AtomicInteger(1); //gerar ids auto
 
     private final int id;
@@ -24,7 +24,7 @@ public class Missao implements Serializable {
         this.gestorResponsavel = gestorResponsavel;
         this.coloniaAssociada = coloniaAssociada;
         this.equipa = new ArrayList<>();
-        this.estado = EstadoMissao.PLANEADA; // Estado inicial da missão
+        this.estado = EstadoMissao.PLANEADA; // comeca planeada
 
         if (gestorResponsavel != null) {
             gestorResponsavel.adicionarMissao(this);
@@ -96,11 +96,14 @@ public class Missao implements Serializable {
     public void adicionarMembro(Habitante habitante) {
         if (habitante != null && !equipa.contains(habitante)) {
             equipa.add(habitante);
+            habitante.adicionarMissao(this);
         }
     }
 
     public void removerMembro(Habitante habitante) {
-        equipa.remove(habitante);
+        if (equipa.remove(habitante)) {
+            habitante.removerMissao(this);
+        }
     }
 
     public EstadoMissao getEstado() {

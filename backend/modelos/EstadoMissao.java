@@ -1,6 +1,6 @@
 package backend.modelos;
 
-// Enum restringe o estado apenas às 3 opções válidas do enunciado (já é Serializable por defeito)
+// enum com os 3 estados possiveis da missao
 public enum EstadoMissao {
     PLANEADA("Planeada"),
     EM_CURSO("Em curso"),

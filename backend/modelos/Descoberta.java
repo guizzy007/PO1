@@ -3,7 +3,7 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public class Descoberta implements Serializable{
+public class Descoberta implements Serializable, Ids {
     private static final AtomicInteger PROXIMO_ID = new AtomicInteger(1);
     private final int id;
     private Missao missaoAssociada;
@@ -30,7 +30,7 @@ public Descoberta(Missao missaoAssociada, Habitante habitanteResponsavel, String
         this.dataDescoberta = dataDescoberta;
         this.descricao = descricao;
 
-       // habitanteResponsavel.adicionarDescoberta(this);
+        habitanteResponsavel.adicionarDescoberta(this);
 }
 
 public static void atualizarProximoId(int maiorId) { // repõe o contador após ler os dados do ficheiro para não repetir IDs

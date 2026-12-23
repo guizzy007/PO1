@@ -2,11 +2,8 @@ package frontend;
 
 import backend.modelos.User;
 
-/**
- * Menu de interação em modo de texto para Gestores de Colónia.
- * Recebe User para compatibilidade enquanto GestorColonia está em desenvolvimento no backend.
- */
-public class MenuGestor {
+// menu para os gestores de colonia
+public class MenuGestor implements Menu {
     private final User gestor;
 
     public MenuGestor(User gestor) {
@@ -40,16 +37,13 @@ public class MenuGestor {
         String designacao = Consola.lerTextoObrigatorio("Designação da missão: ");
         String objetivo = Consola.lerTextoObrigatorio("Objetivo: ");
 
-        // TODO: Instanciar Missao no backend associando este gestor e guardar no sistema.
+        // todo: criar missao no backend com este gestor
         System.out.println("Dados recolhidos: \"" + designacao + "\" (" + objetivo + ").");
         System.out.println("Nota: aguarda implementação das classes Missao e GestorColonia no backend.");
         Consola.pausar();
     }
 
-    /**
-     * Submenu de gestão de missões e respetivos participantes.
-     * Usa ciclo do-while para permitir várias ações antes de voltar ao menu principal.
-     */
+    // submenu pra gerir missoes e equipa
     private void gerirMissoes() {
         int opcao;
         do {
@@ -66,7 +60,7 @@ public class MenuGestor {
                 case 2 -> removerParticipanteMissao();
                 case 3 -> atualizarEstadoMissao();
                 case 0 -> {
-                    // Volta ao menu principal do gestor.
+                    // volta ao menu do gestor
                 }
             }
         } while (opcao != 0);
@@ -77,7 +71,7 @@ public class MenuGestor {
         int idMissao = Consola.lerInteiro("ID da missão: ");
         int idHabitante = Consola.lerInteiro("ID do habitante a adicionar: ");
 
-        // TODO: Procurar Missao e Habitante no backend e chamar missao.adicionarParticipante(habitante).
+        // todo: procurar missao e habitante e adicionar a equipa
         System.out.println("Pré-visualização: adicionar habitante #" + idHabitante + " à missão #" + idMissao + ".");
         System.out.println("Em desenvolvimento: integração pendente com a classe Missao.");
         Consola.pausar();
@@ -89,7 +83,7 @@ public class MenuGestor {
         int idHabitante = Consola.lerInteiro("ID do habitante a remover: ");
 
         if (Consola.confirmar("Remover habitante #" + idHabitante + " da missão #" + idMissao + "?")) {
-            // TODO: Procurar Missao e Habitante no backend e chamar missao.removerParticipante(habitante).
+            // todo: tirar habitante da missao
             System.out.println("Em desenvolvimento: remoção pendente de ligação com Missao.");
         } else {
             System.out.println("Operação cancelada.");
@@ -117,7 +111,7 @@ public class MenuGestor {
             default -> "Concluída";
         };
 
-        // TODO: Mapear escolha para EstadoMissao no backend e atualizar a missão correspondente.
+        // todo: mudar o estado da missao no backend
         System.out.println("Pré-visualização: missão #" + idMissao + " -> estado \"" + estadoTexto + "\".");
         System.out.println("Em desenvolvimento: atualização será ligada à classe Missao.");
         Consola.pausar();
@@ -129,15 +123,13 @@ public class MenuGestor {
         String data = Consola.lerTextoObrigatorio("Data (ex: 2026-12-02): ");
         String descricao = Consola.lerTextoObrigatorio("Descrição: ");
 
-        // TODO: Selecionar missão + habitante responsável e criar Descoberta no backend.
+        // todo: escolher missao e habitante pra registar descoberta
         System.out.println("Descoberta registada (pré-visualização): [" + data + "] " + tipo + " - " + descricao);
         System.out.println("Nota: aguarda implementação da classe Descoberta no backend.");
         Consola.pausar();
     }
 
-    /**
-     * Submenu para acompanhar o estado e os detalhes das missões supervisionadas.
-     */
+    // submenu pra ver progresso das missoes
     private void acompanharProgresso() {
         int opcao;
         do {
@@ -151,25 +143,25 @@ public class MenuGestor {
 
             switch (opcao) {
                 case 1 -> {
-                    // TODO: Listar todas as missões associadas a este gestor no backend.
+                    // todo: listar as missoes deste gestor
                     System.out.println("Em desenvolvimento: listagem de missões aguarda ligação ao backend.");
                     Consola.pausar();
                 }
                 case 2 -> {
                     System.out.println("Filtrar por: 1. Planeada | 2. Em curso | 3. Concluída");
                     int filtro = Consola.lerOpcao("Estado: ", 1, 3);
-                    // TODO: Filtrar missões do gestor pelo EstadoMissao selecionado.
+                    // todo: filtrar missoes pelo estado
                     System.out.println("Em desenvolvimento: filtro (opção " + filtro + ") aguarda ligação ao backend.");
                     Consola.pausar();
                 }
                 case 3 -> {
                     int idMissao = Consola.lerInteiro("ID da missão: ");
-                    // TODO: Mostrar detalhes completos, participantes e descobertas da missão.
+                    // todo: mostrar detalhes, equipa e descobertas da missao
                     System.out.println("Em desenvolvimento: detalhes da missão #" + idMissao + " aguardam ligação ao backend.");
                     Consola.pausar();
                 }
                 case 0 -> {
-                    // Volta ao menu principal do gestor.
+                    // volta ao menu do gestor
                 }
             }
         } while (opcao != 0);

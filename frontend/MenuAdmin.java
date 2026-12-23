@@ -9,10 +9,10 @@ import backend.modelos.Habitante;
 import backend.modelos.User;
 import java.util.ArrayList;
 
-/**
- * Menu de interação em modo de texto para Administradores.
- */
-public class MenuAdmin {
+
+// menu de interação em modo de texto para Admin
+ 
+public class MenuAdmin implements Menu {
     private final Admin admin;
     private final ArrayList<User> utilizadores;
 
@@ -63,25 +63,29 @@ public class MenuAdmin {
             return;
         }
 
-        // TODO: Selecionar a partir da lista global de colónias quando o gestor de colónias estiver ligado ao front-end.
-        String nomeColonia = Consola.lerTextoObrigatorio("Nome da colónia: ");
-        Colonia colonia = new Colonia(nomeColonia, "Por definir");
-        String pass = Consola.lerTextoObrigatorio("Palavra-passe inicial: ");
+        try {
+            // todo: escolher da lista de colonias qd ligar ao backend
+            String nomeColonia = Consola.lerTextoObrigatorio("Nome da colónia: ");
+            Colonia colonia = new Colonia(nomeColonia, "Por definir");
+            String pass = Consola.lerTextoObrigatorio("Palavra-passe inicial: ");
 
-        Habitante novo = switch (tipo) {
-            case 1 -> {
-                String area = Consola.lerTextoObrigatorio("Área científica principal: ");
-                yield new Cientista(nome, email, colonia, area, pass);
-            }
-            case 2 -> {
-                String esp = Consola.lerTextoObrigatorio("Especialidade técnica: ");
-                yield new Engenheiro(nome, email, "Engenheiro", colonia, esp, pass);
-            }
-            default -> new Explorador(nome, email, "Explorador", colonia, pass);
-        };
+            Habitante novo = switch (tipo) {
+                case 1 -> {
+                    String area = Consola.lerTextoObrigatorio("Área científica principal: ");
+                    yield new Cientista(nome, email, colonia, area, pass);
+                }
+                case 2 -> {
+                    String esp = Consola.lerTextoObrigatorio("Especialidade técnica: ");
+                    yield new Engenheiro(nome, email, "Engenheiro", colonia, esp, pass);
+                }
+                default -> new Explorador(nome, email, "Explorador", colonia, pass);
+            };
 
-        utilizadores.add(novo);
-        System.out.println("Habitante adicionado com sucesso (ID " + novo.getId() + ").");
+            utilizadores.add(novo);
+            System.out.println("Habitante adicionado com sucesso (ID " + novo.getId() + ").");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Erro ao criar habitante: " + e.getMessage());
+        }
         Consola.pausar();
     }
 
@@ -132,10 +136,7 @@ public class MenuAdmin {
         Consola.pausar();
     }
 
-    /**
-     * Submenu para gestão de gestores de colónia.
-     * Mantém a navegação funcional enquanto a integração com o backend é concluída.
-     */
+    // submenu pra gerir gestores
     private void gerirGestores() {
         int opcao;
         do {
@@ -154,7 +155,7 @@ public class MenuAdmin {
                 case 3 -> listarGestoresPlaceholder();
                 case 4 -> associarGestorColoniaPlaceholder();
                 case 0 -> {
-                    // Volta ao menu principal do administrador.
+                    // volta ao menu do admin
                 }
             }
         } while (opcao != 0);
@@ -172,7 +173,7 @@ public class MenuAdmin {
         String nomeColonia = Consola.lerTextoObrigatorio("Colónia atribuída: ");
         Consola.lerTextoObrigatorio("Palavra-passe inicial: ");
 
-        // TODO: Instanciar GestorColonia no backend e adicionar à lista de utilizadores.
+        // todo: criar gestor e por na lista
         System.out.println("Dados recolhidos para o gestor \"" + nome + "\" (colónia: " + nomeColonia + ").");
         System.out.println("Em desenvolvimento: aguardando ligação com GestorColonia no backend.");
         Consola.pausar();
@@ -182,7 +183,7 @@ public class MenuAdmin {
         Consola.titulo("Remover Gestor de Colónia");
         int id = Consola.lerInteiro("ID do gestor a remover: ");
         if (Consola.confirmar("Confirmar remoção do gestor com ID " + id + "?")) {
-            // TODO: Procurar GestorColonia por ID na lista de utilizadores e remover.
+            // todo: procurar gestor por id e apagar
             System.out.println("Em desenvolvimento: remoção será ligada ao backend.");
         } else {
             System.out.println("Operação cancelada.");
@@ -192,7 +193,7 @@ public class MenuAdmin {
 
     private void listarGestoresPlaceholder() {
         Consola.titulo("Gestores de Colónia Registados");
-        // TODO: Filtrar e listar todos os utilizadores do tipo GestorColonia.
+        // todo: listar so os gestores
         System.out.println("Em desenvolvimento: listagem de gestores será ligada ao backend.");
         Consola.pausar();
     }
@@ -201,15 +202,14 @@ public class MenuAdmin {
         Consola.titulo("Associar Gestor a Colónia");
         int idGestor = Consola.lerInteiro("ID do gestor: ");
         String nomeColonia = Consola.lerTextoObrigatorio("Nome da colónia de destino: ");
-        // TODO: Associar o gestor selecionado à colónia no backend.
+        // todo: ligar gestor a colonia
         System.out.println("Pré-visualização: associar gestor #" + idGestor + " à colónia \"" + nomeColonia + "\".");
         System.out.println("Em desenvolvimento: associação será ligada ao backend.");
         Consola.pausar();
     }
 
-    /**
-     * Submenu para criação, listagem, edição e remoção de colónias.
-     */
+    // submenu para edicao e criacao de coloniis
+     
     private void gerirColonias() {
         int opcao;
         do {
@@ -228,7 +228,7 @@ public class MenuAdmin {
                 case 3 -> editarColoniaPlaceholder();
                 case 4 -> removerColoniaPlaceholder();
                 case 0 -> {
-                    // Volta ao menu principal do administrador.
+                    // volta ao menu do admin
                 }
             }
         } while (opcao != 0);
@@ -238,7 +238,7 @@ public class MenuAdmin {
         Consola.titulo("Criar Nova Colónia");
         String nome = Consola.lerTextoObrigatorio("Nome da colónia: ");
         String planeta = Consola.lerTextoObrigatorio("Planeta: ");
-        // TODO: Criar Colonia no backend e guardar na lista global de colónias.
+        // todo: criar colonia no backend
         System.out.println("Dados recolhidos: Colónia \"" + nome + "\" em " + planeta + ".");
         System.out.println("Em desenvolvimento: criação será ligada ao GestorColonias no backend.");
         Consola.pausar();
@@ -246,7 +246,7 @@ public class MenuAdmin {
 
     private void listarColoniasPlaceholder() {
         Consola.titulo("Colónias Registadas");
-        // TODO: Percorrer e imprimir todas as colónias guardadas no backend.
+        // todo: mostrar as colonias todas
         System.out.println("Em desenvolvimento: listagem de colónias será ligada ao backend.");
         Consola.pausar();
     }
@@ -256,7 +256,7 @@ public class MenuAdmin {
         int id = Consola.lerInteiro("ID da colónia a editar: ");
         String novoNome = Consola.lerTextoObrigatorio("Novo nome da colónia: ");
         String novoPlaneta = Consola.lerTextoObrigatorio("Novo planeta: ");
-        // TODO: Procurar colónia por ID no backend e atualizar nome/planeta.
+        // todo: procurar colonia pelo id e editar
         System.out.println("Pré-visualização: colónia #" + id + " -> \"" + novoNome + "\" (" + novoPlaneta + ").");
         System.out.println("Em desenvolvimento: edição será ligada ao backend.");
         Consola.pausar();
@@ -266,7 +266,7 @@ public class MenuAdmin {
         Consola.titulo("Remover Colónia");
         int id = Consola.lerInteiro("ID da colónia a remover: ");
         if (Consola.confirmar("Tem a certeza que deseja remover a colónia #" + id + "?")) {
-            // TODO: Remover colónia por ID no backend (verificando se tem habitantes associados).
+            // todo: apagar colonia (ver se n tem habitantes)
             System.out.println("Em desenvolvimento: remoção será ligada ao backend.");
         } else {
             System.out.println("Operação cancelada.");
@@ -274,9 +274,7 @@ public class MenuAdmin {
         Consola.pausar();
     }
 
-    /**
-     * Mostra estatísticas globais do sistema com detalhe por tipo de utilizador.
-     */
+    // mostra as stats gerais do sistema
     private void monitorizarEstatisticas() {
         Consola.titulo("Estatísticas Globais e Progresso");
         int totalAdmins = 0;
@@ -304,7 +302,7 @@ public class MenuAdmin {
                 + ", Engenheiros: " + totalEngenheiros
                 + ", Exploradores: " + totalExploradores + ")");
         System.out.println();
-        // TODO: Substituir placeholders abaixo pelos totais reais de colónias, missões e descobertas.
+        // todo: trocar estes 0 pelos valores reais
         System.out.println("Colónias, Missões e Descobertas:");
         System.out.println("  Colónias registadas:  0 (em desenvolvimento)");
         System.out.println("  Missões em curso:     0 (em desenvolvimento)");

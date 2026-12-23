@@ -3,7 +3,7 @@ package backend.modelos;
 import java.util.concurrent.atomic.AtomicInteger; //para gerar ids  
 import java.io.Serializable; // para gravar em ficheiros binários
 
-public abstract class User implements Serializable {
+public abstract class User implements Serializable, Ids, Autenticavel { //implementa Ids e Autenticavel
     private static final AtomicInteger PROXIMO_ID = new AtomicInteger(1); //gerar ids auto
 
     private final int id;
@@ -12,6 +12,15 @@ public abstract class User implements Serializable {
     private String pass;
 
     protected User(String nomeCompleto, String email, String pass) { //construtor protegido para ser chamado pelas subclasses
+        if (nomeCompleto == null || nomeCompleto.isBlank()) {
+            throw new IllegalArgumentException("O nome completo não pode ser vazio.");
+        }
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("O email não pode ser vazio.");
+        }
+        if (pass == null || pass.isBlank()) {
+            throw new IllegalArgumentException("A palavra-passe não pode ser vazia.");
+        }
         this.id = PROXIMO_ID.getAndIncrement();
         this.nomeCompleto = nomeCompleto;
         this.email = email;

@@ -3,7 +3,7 @@ package backend.modelos;
 import java.util.ArrayList;
 import java.util.List;
 
-public class GestorColonia extends User {
+public class GestorColonia extends User implements ComEstatisticas {
     private Colonia coloniaGerida;
     private List<Missao> missoesSupervisionadas;
 
@@ -21,7 +21,7 @@ public class GestorColonia extends User {
         this.coloniaGerida = coloniaGerida;
     }
 
-    // Devolve o total de missões supervisionadas pelo gestor
+    // n de missoes supervisionadas
     public int getNumeroMissoesSupervisionadas() {
         return missoesSupervisionadas.size();
     }
@@ -38,6 +38,11 @@ public class GestorColonia extends User {
 
     public void removerMissao(Missao missao) {
         missoesSupervisionadas.remove(missao);
+    }
+
+    @Override
+    public String obterResumoEstatisticas() {
+        return "Missões supervisionadas: " + getNumeroMissoesSupervisionadas();
     }
 
     @Override
