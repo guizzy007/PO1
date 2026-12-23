@@ -1,21 +1,24 @@
 package frontend;
 
+import backend.SistemaColonias;
 import backend.modelos.Cientista;
 import backend.modelos.Engenheiro;
+import backend.modelos.EstadoMissao;
 import backend.modelos.Habitante;
-import backend.modelos.User;
-import java.util.ArrayList;
+import backend.modelos.Missao;
+import java.util.List;
 
 // menu para os habitantes
 public class MenuHabitante implements Menu {
     private final Habitante habitante;
-    private final ArrayList<User> utilizadores;
+    private final SistemaColonias sistema;
 
-    public MenuHabitante(Habitante habitante, ArrayList<User> utilizadores) {
+    public MenuHabitante(Habitante habitante, SistemaColonias sistema) {
         this.habitante = habitante;
-        this.utilizadores = utilizadores;
+        this.sistema = sistema;
     }
 
+    @Override
     public void mostrar() {
         int opcao;
         do {
@@ -62,16 +65,15 @@ public class MenuHabitante implements Menu {
         switch (opcao) {
             case 1 -> {
                 String novoNome = Consola.lerTextoObrigatorio("Novo nome completo: ");
-                habitante.setNomeCompleto(novoNome);
+                sistema.editarDadosHabitante(habitante, novoNome, null, null);
                 System.out.println("Nome atualizado com sucesso.");
             }
             case 2 -> {
                 String novoEmail = Consola.lerEmail("Novo email institucional: ");
-                if (Main.emailEmUso(utilizadores, novoEmail, habitante)) {
-                    System.out.println("Erro: já existe outro utilizador com esse email.");
-                } else {
-                    habitante.setEmail(novoEmail);
+                if (sistema.editarDadosHabitante(habitante, null, novoEmail, null)) {
                     System.out.println("Email atualizado com sucesso.");
+                } else {
+                    System.out.println("Erro: já existe outro utilizador com esse email.");
                 }
             }
             case 3 -> {
@@ -80,7 +82,7 @@ public class MenuHabitante implements Menu {
                     System.out.println("Erro: palavra-passe atual incorreta.");
                 } else {
                     String novaPass = Consola.lerTextoObrigatorio("Nova palavra-passe: ");
-                    habitante.setPass(novaPass);
+                    sistema.editarDadosHabitante(habitante, null, null, novaPass);
                     System.out.println("Palavra-passe atualizada com sucesso.");
                 }
             }
@@ -118,18 +120,15 @@ public class MenuHabitante implements Menu {
 
             switch (opcao) {
                 case 1 -> {
-                    // todo: listar missoes onde o habitante ta metido
-                    System.out.println("Ainda não existem missões ligadas ao backend.");
+                    listarMissoes(null);
                     Consola.pausar();
                 }
                 case 2 -> {
-                    // todo: mostrar so missoes em curso
-                    System.out.println("Em desenvolvimento: filtro de missões em curso aguarda ligação ao backend.");
+                    listarMissoes(EstadoMissao.EM_CURSO);
                     Consola.pausar();
                 }
                 case 3 -> {
-                    // todo: mostrar so missoes concluidas
-                    System.out.println("Em desenvolvimento: filtro de missões concluídas aguarda ligação ao backend.");
+                    listarMissoes(EstadoMissao.CONCLUIDA);
                     Consola.pausar();
                 }
                 case 0 -> {
@@ -139,14 +138,46 @@ public class MenuHabitante implements Menu {
         } while (opcao != 0);
     }
 
+    private void listarMissoes(EstadoMissao filtro) {
+        List<Missao> minhasMissoes = sistema.getMissoesDoHabitante(habitante);
+        boolean encontrou = false;
+        for (Missao m : minhasMissoes) {
+            if (filtro == null || m.getEstado() == filtro) {
+                System.out.println(m);
+                encontrou = true;
+            }
+        }
+        if (!encontrou) {
+            if (filtro == null) {
+                System.out.println("Ainda não participa em nenhuma missão.");
+            } else {
+                System.out.println("Nenhuma missão encontrada no estado: " + filtro);
+            }
+        }
+    }
+
     // mostra stats pessoais do habitante
     private void consultarEstatisticas() {
         Consola.titulo("Estatísticas Pessoais");
-        // todo: calcular isto a partir das missoes e descobertas
-        System.out.println("Missões planeadas:      0 (aguarda integração com Missao)");
-        System.out.println("Missões em curso:       0 (aguarda integração com Missao)");
-        System.out.println("Missões concluídas:     0 (aguarda integração com Missao)");
-        System.out.println("Descobertas registadas: 0 (aguarda integração com Descoberta)");
+        List<Missao> minhasMissoes = sistema.getMissoesDoHabitante(habitante);
+        int planeadas = 0;
+        int emCurso = 0;
+        int concluidas = 0;
+
+        for (Missao m : minhasMissoes) {
+            if (m.getEstado() == EstadoMissao.PLANEADA) {
+                planeadas++;
+            } else if (m.getEstado() == EstadoMissao.EM_CURSO) {
+                emCurso++;
+            } else if (m.getEstado() == EstadoMissao.CONCLUIDA) {
+                concluidas++;
+            }
+        }
+
+        System.out.println("Missões planeadas:      " + planeadas);
+        System.out.println("Missões em curso:       " + emCurso);
+        System.out.println("Missões concluídas:     " + concluidas);
+        System.out.println("Descobertas registadas: " + habitante.getNumeroDescobertasRegistadas());
         Consola.pausar();
     }
 }

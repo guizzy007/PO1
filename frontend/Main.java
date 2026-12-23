@@ -1,9 +1,10 @@
 package frontend;
 
+import backend.PersistenciaDados;
+import backend.SistemaColonias;
 import backend.modelos.Admin;
 import backend.modelos.Cientista;
 import backend.modelos.Colonia;
-import backend.modelos.Descoberta;
 import backend.modelos.Engenheiro;
 import backend.modelos.EstadoMissao;
 import backend.modelos.Explorador;
@@ -12,25 +13,23 @@ import backend.modelos.Habitante;
 import backend.modelos.Missao;
 import backend.modelos.User;
 import java.time.LocalDate;
-import java.util.ArrayList;
 
-
-// main do frontend 
- 
 public class Main {
 
     public static void main(String[] args) {
-        // todo: carregar dados do ficheiro qd houver persistencia
-        ArrayList<User> utilizadores = criarDadosIniciais();
+        SistemaColonias sistema = PersistenciaDados.carregar();
+        if (sistema == null) {
+            sistema = criarDadosIniciais();
+        }
 
         try {
-            executarCicloPrincipal(utilizadores);
+            executarCicloPrincipal(sistema);
         } catch (IllegalStateException e) {
             System.out.println("\nEntrada terminada. A encerrar o programa.");
         }
     }
 
-    private static void executarCicloPrincipal(ArrayList<User> utilizadores) {
+    private static void executarCicloPrincipal(SistemaColonias sistema) {
         int opcao;
         do {
             Consola.titulo("Gestão de Colónias Planetárias");
@@ -48,83 +47,61 @@ public class Main {
             opcao = Consola.lerOpcao("Opção: ", 0, 1);
 
             if (opcao == 1) {
-                autenticar(utilizadores);
+                autenticar(sistema);
             } else {
-                // todo: gravar dados no ficheiro antes de sair
+                PersistenciaDados.guardar(sistema);
                 System.out.println("A sair do sistema. Até breve!");
             }
         } while (opcao != 0);
     }
 
-    private static void autenticar(ArrayList<User> utilizadores) {
+    private static void autenticar(SistemaColonias sistema) {
         Consola.titulo("Autenticação");
         String email = Consola.lerEmail("Email: ");
         String pass = Consola.lerTextoObrigatorio("Palavra-passe: ");
 
-        User autenticado = procurarPorCredenciais(utilizadores, email, pass);
+        User autenticado = sistema.autenticar(email, pass);
         if (autenticado == null) {
             System.out.println("Erro: email ou palavra-passe inválidos.");
             Consola.pausar();
             return;
         }
 
-        // encaminha o user para o menu correspondente
         if (autenticado instanceof Admin admin) {
-            new MenuAdmin(admin, utilizadores).mostrar();
+            new MenuAdmin(admin, sistema).mostrar();
         } else if (autenticado instanceof GestorColonia gestor) {
-            new MenuGestor(gestor).mostrar();
+            new MenuGestor(gestor, sistema).mostrar();
         } else if (autenticado instanceof Habitante habitante) {
-            new MenuHabitante(habitante, utilizadores).mostrar();
+            new MenuHabitante(habitante, sistema).mostrar();
         }
     }
 
-    private static User procurarPorCredenciais(ArrayList<User> utilizadores, String email, String pass) {
-        for (User u : utilizadores) {
-            if (u.getEmail().equalsIgnoreCase(email) && u.confirmarPass(pass)) {
-                return u;
-            }
-        }
-        return null;
-    }
+    private static SistemaColonias criarDadosIniciais() {
+        SistemaColonias sistema = new SistemaColonias();
+        sistema.criarColonia("Alpha-1", "Marte");
+        sistema.criarColonia("Beta-2", "Europa");
 
-    public static boolean emailEmUso(ArrayList<User> utilizadores, String email, User ignorar) {
-        for (User u : utilizadores) {
-            if (u != ignorar && u.getEmail().equalsIgnoreCase(email)) {
-                return true;
-            }
-        }
-        return false;
-    }
+        Colonia coloniaAlpha = sistema.procurarColoniaPorNome("Alpha-1");
+        Colonia coloniaBeta = sistema.procurarColoniaPorNome("Beta-2");
 
-    private static ArrayList<User> criarDadosIniciais() {
-        // dados iniciais so pra testar sem ficheiro
-        ArrayList<User> lista = new ArrayList<>();
-        Colonia coloniaAlpha = new Colonia("Alpha-1", "Marte");
-        Colonia coloniaBeta = new Colonia("Beta-2", "Europa");
-
-        Admin joao = new Admin("João Cruz", "joao@gmail.com", "6767");
         GestorColonia gui = new GestorColonia("Gui", "gui@gmail.com", "6767", coloniaAlpha);
+        GestorColonia ines = new GestorColonia("Inês Costa", "ines@gmail.com", "6767", coloniaBeta);
         Cientista afonso = new Cientista("Afonso", "afonso@gmail.com", coloniaAlpha, "Astrobiologia", "1234");
         Engenheiro marta = new Engenheiro("Marta Silva", "marta@gmail.com", "Engenheiro", coloniaAlpha, "Propulsão", "1234");
         Explorador diogo = new Explorador("Diogo Alves", "diogo@gmail.com", "Explorador", coloniaBeta, "1234");
-        GestorColonia ines = new GestorColonia("Inês Costa", "ines@gmail.com", "6767", coloniaBeta);
 
-        coloniaAlpha.adicionarHabitante(afonso);
-        coloniaAlpha.adicionarHabitante(marta);
-        coloniaBeta.adicionarHabitante(diogo);
+        sistema.registarGestor(gui);
+        sistema.registarGestor(ines);
+        sistema.registarHabitante(afonso);
+        sistema.registarHabitante(marta);
+        sistema.registarHabitante(diogo);
 
-        Missao missao1 = new Missao("Exploração Norte", "Analisar amostras de solo marciano", gui, coloniaAlpha);
-        missao1.adicionarMembro(afonso);
-        missao1.adicionarMembro(marta);
-        missao1.setEstado(EstadoMissao.EM_CURSO);
-        new Descoberta(missao1, afonso, "Água", LocalDate.of(2026, 12, 10), "Vestígios de gelo subterrâneo");
+        Missao missao1 = sistema.criarMissao("Exploração Norte", "Analisar amostras de solo marciano", gui, coloniaAlpha);
+        sistema.adicionarParticipanteMissao(missao1.getId(), afonso.getId());
+        sistema.adicionarParticipanteMissao(missao1.getId(), marta.getId());
+        sistema.avancarEstadoMissao(missao1.getId()); // passa para EM_CURSO
+        sistema.registarDescoberta(missao1.getId(), afonso.getId(), "Água", LocalDate.of(2026, 12, 10), "Vestígios de gelo subterrâneo");
 
-        lista.add(joao);
-        lista.add(gui);
-        lista.add(afonso);
-        lista.add(marta);
-        lista.add(diogo);
-        lista.add(ines);
-        return lista;
+        return sistema;
     }
 }

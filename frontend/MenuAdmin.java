@@ -1,26 +1,28 @@
 package frontend;
 
+import backend.SistemaColonias;
 import backend.modelos.Admin;
 import backend.modelos.Cientista;
 import backend.modelos.Colonia;
 import backend.modelos.Engenheiro;
+import backend.modelos.EstadoMissao;
 import backend.modelos.Explorador;
+import backend.modelos.GestorColonia;
 import backend.modelos.Habitante;
 import backend.modelos.User;
-import java.util.ArrayList;
-
+import java.util.List;
 
 // menu de interação em modo de texto para Admin
- 
 public class MenuAdmin implements Menu {
     private final Admin admin;
-    private final ArrayList<User> utilizadores;
+    private final SistemaColonias sistema;
 
-    public MenuAdmin(Admin admin, ArrayList<User> utilizadores) {
+    public MenuAdmin(Admin admin, SistemaColonias sistema) {
         this.admin = admin;
-        this.utilizadores = utilizadores;
+        this.sistema = sistema;
     }
 
+    @Override
     public void mostrar() {
         int opcao;
         do {
@@ -49,6 +51,13 @@ public class MenuAdmin implements Menu {
 
     private void adicionarHabitante() {
         Consola.titulo("Adicionar Habitante");
+        List<Colonia> colonias = sistema.getColonias();
+        if (colonias.isEmpty()) {
+            System.out.println("Erro: crie primeiro uma colónia antes de adicionar habitantes.");
+            Consola.pausar();
+            return;
+        }
+
         System.out.println("Tipo de habitante:");
         System.out.println("1. Cientista");
         System.out.println("2. Engenheiro");
@@ -57,18 +66,27 @@ public class MenuAdmin implements Menu {
 
         String nome = Consola.lerTextoObrigatorio("Nome completo: ");
         String email = Consola.lerEmail("Email institucional: ");
-        if (Main.emailEmUso(utilizadores, email, null)) {
+        if (sistema.emailJaExiste(email, null)) {
             System.out.println("Erro: já existe um utilizador registado com esse email.");
             Consola.pausar();
             return;
         }
 
-        try {
-            // todo: escolher da lista de colonias qd ligar ao backend
-            String nomeColonia = Consola.lerTextoObrigatorio("Nome da colónia: ");
-            Colonia colonia = new Colonia(nomeColonia, "Por definir");
-            String pass = Consola.lerTextoObrigatorio("Palavra-passe inicial: ");
+        System.out.println("Colónias disponíveis:");
+        for (Colonia c : colonias) {
+            System.out.println("  ID " + c.getId() + " - " + c.getNome() + " (" + c.getPlaneta() + ")");
+        }
+        int idColonia = Consola.lerInteiro("ID da colónia: ");
+        Colonia colonia = sistema.procurarColoniaPorId(idColonia);
+        if (colonia == null) {
+            System.out.println("Erro: colónia não encontrada.");
+            Consola.pausar();
+            return;
+        }
 
+        String pass = Consola.lerTextoObrigatorio("Palavra-passe inicial: ");
+
+        try {
             Habitante novo = switch (tipo) {
                 case 1 -> {
                     String area = Consola.lerTextoObrigatorio("Área científica principal: ");
@@ -81,8 +99,11 @@ public class MenuAdmin implements Menu {
                 default -> new Explorador(nome, email, "Explorador", colonia, pass);
             };
 
-            utilizadores.add(novo);
-            System.out.println("Habitante adicionado com sucesso (ID " + novo.getId() + ").");
+            if (sistema.registarHabitante(novo)) {
+                System.out.println("Habitante adicionado com sucesso (ID " + novo.getId() + ").");
+            } else {
+                System.out.println("Erro: não foi possível registar o habitante.");
+            }
         } catch (IllegalArgumentException e) {
             System.out.println("Erro ao criar habitante: " + e.getMessage());
         }
@@ -91,41 +112,40 @@ public class MenuAdmin implements Menu {
 
     private void removerHabitante() {
         Consola.titulo("Remover Habitante");
-        boolean temHabitantes = false;
-        for (User u : utilizadores) {
-            if (u instanceof Habitante) {
-                System.out.println(u);
-                temHabitantes = true;
-            }
-        }
-
-        if (!temHabitantes) {
+        List<Habitante> habitantes = sistema.getHabitantes();
+        if (habitantes.isEmpty()) {
             System.out.println("Não existem habitantes registados.");
             Consola.pausar();
             return;
         }
 
-        int id = Consola.lerInteiro("ID do habitante a remover: ");
-        for (int i = 0; i < utilizadores.size(); i++) {
-            User u = utilizadores.get(i);
-            if (u instanceof Habitante && u.getId() == id) {
-                if (Consola.confirmar("Remover " + u.getNomeCompleto() + "?")) {
-                    utilizadores.remove(i);
-                    System.out.println("Habitante removido com sucesso.");
-                } else {
-                    System.out.println("Operação cancelada.");
-                }
-                Consola.pausar();
-                return;
-            }
+        for (Habitante h : habitantes) {
+            System.out.println(h);
         }
 
-        System.out.println("Nenhum habitante encontrado com o ID " + id + ".");
+        int id = Consola.lerInteiro("ID do habitante a remover: ");
+        User u = sistema.procurarUserPorId(id);
+        if (!(u instanceof Habitante)) {
+            System.out.println("Nenhum habitante encontrado com o ID " + id + ".");
+            Consola.pausar();
+            return;
+        }
+
+        if (Consola.confirmar("Remover " + u.getNomeCompleto() + "?")) {
+            if (sistema.removerUser(id)) {
+                System.out.println("Habitante removido com sucesso.");
+            } else {
+                System.out.println("Erro ao remover habitante.");
+            }
+        } else {
+            System.out.println("Operação cancelada.");
+        }
         Consola.pausar();
     }
 
     private void listarUtilizadores() {
         Consola.titulo("Utilizadores Registados");
+        List<User> utilizadores = sistema.getUsers();
         if (utilizadores.isEmpty()) {
             System.out.println("Não existem utilizadores registados.");
         } else {
@@ -136,7 +156,7 @@ public class MenuAdmin implements Menu {
         Consola.pausar();
     }
 
-    // submenu pra gerir gestores
+    // submenu para gerir gestores
     private void gerirGestores() {
         int opcao;
         do {
@@ -150,10 +170,10 @@ public class MenuAdmin implements Menu {
             opcao = Consola.lerOpcao("Opção: ", 0, 4);
 
             switch (opcao) {
-                case 1 -> adicionarGestorPlaceholder();
-                case 2 -> removerGestorPlaceholder();
-                case 3 -> listarGestoresPlaceholder();
-                case 4 -> associarGestorColoniaPlaceholder();
+                case 1 -> adicionarGestor();
+                case 2 -> removerGestor();
+                case 3 -> listarGestores();
+                case 4 -> associarGestorColonia();
                 case 0 -> {
                     // volta ao menu do admin
                 }
@@ -161,55 +181,115 @@ public class MenuAdmin implements Menu {
         } while (opcao != 0);
     }
 
-    private void adicionarGestorPlaceholder() {
+    private void adicionarGestor() {
         Consola.titulo("Adicionar Gestor de Colónia");
         String nome = Consola.lerTextoObrigatorio("Nome completo: ");
         String email = Consola.lerEmail("Email institucional: ");
-        if (Main.emailEmUso(utilizadores, email, null)) {
+        if (sistema.emailJaExiste(email, null)) {
             System.out.println("Erro: já existe um utilizador registado com esse email.");
             Consola.pausar();
             return;
         }
-        String nomeColonia = Consola.lerTextoObrigatorio("Colónia atribuída: ");
-        Consola.lerTextoObrigatorio("Palavra-passe inicial: ");
 
-        // todo: criar gestor e por na lista
-        System.out.println("Dados recolhidos para o gestor \"" + nome + "\" (colónia: " + nomeColonia + ").");
-        System.out.println("Em desenvolvimento: aguardando ligação com GestorColonia no backend.");
+        Colonia colonia = null;
+        List<Colonia> colonias = sistema.getColonias();
+        if (!colonias.isEmpty()) {
+            System.out.println("Colónias disponíveis (0 para deixar sem colónia):");
+            for (Colonia c : colonias) {
+                System.out.println("  ID " + c.getId() + " - " + c.getNome() + " (" + c.getPlaneta() + ")");
+            }
+            int idColonia = Consola.lerInteiro("ID da colónia: ");
+            if (idColonia != 0) {
+                colonia = sistema.procurarColoniaPorId(idColonia);
+                if (colonia == null) {
+                    System.out.println("Erro: colónia não encontrada.");
+                    Consola.pausar();
+                    return;
+                }
+            }
+        }
+
+        String pass = Consola.lerTextoObrigatorio("Palavra-passe inicial: ");
+        try {
+            GestorColonia novo = new GestorColonia(nome, email, pass, colonia);
+            if (sistema.registarGestor(novo)) {
+                System.out.println("Gestor registado com sucesso (ID " + novo.getId() + ").");
+            } else {
+                System.out.println("Erro: não foi possível registar o gestor.");
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
         Consola.pausar();
     }
 
-    private void removerGestorPlaceholder() {
+    private void removerGestor() {
         Consola.titulo("Remover Gestor de Colónia");
+        List<GestorColonia> gestores = sistema.getGestores();
+        if (gestores.isEmpty()) {
+            System.out.println("Não existem gestores registados.");
+            Consola.pausar();
+            return;
+        }
+        for (GestorColonia g : gestores) {
+            System.out.println(g);
+        }
+
         int id = Consola.lerInteiro("ID do gestor a remover: ");
-        if (Consola.confirmar("Confirmar remoção do gestor com ID " + id + "?")) {
-            // todo: procurar gestor por id e apagar
-            System.out.println("Em desenvolvimento: remoção será ligada ao backend.");
+        User u = sistema.procurarUserPorId(id);
+        if (!(u instanceof GestorColonia)) {
+            System.out.println("Nenhum gestor encontrado com o ID " + id + ".");
+            Consola.pausar();
+            return;
+        }
+
+        if (Consola.confirmar("Confirmar remoção do gestor " + u.getNomeCompleto() + "?")) {
+            if (sistema.removerUser(id)) {
+                System.out.println("Gestor removido com sucesso.");
+            } else {
+                System.out.println("Erro: não é possível remover um gestor que supervisiona missões.");
+            }
         } else {
             System.out.println("Operação cancelada.");
         }
         Consola.pausar();
     }
 
-    private void listarGestoresPlaceholder() {
+    private void listarGestores() {
         Consola.titulo("Gestores de Colónia Registados");
-        // todo: listar so os gestores
-        System.out.println("Em desenvolvimento: listagem de gestores será ligada ao backend.");
+        List<GestorColonia> gestores = sistema.getGestores();
+        if (gestores.isEmpty()) {
+            System.out.println("Não existem gestores registados.");
+        } else {
+            for (GestorColonia g : gestores) {
+                System.out.println(g);
+            }
+        }
         Consola.pausar();
     }
 
-    private void associarGestorColoniaPlaceholder() {
+    private void associarGestorColonia() {
         Consola.titulo("Associar Gestor a Colónia");
+        listarGestores();
+        if (sistema.getGestores().isEmpty() || sistema.getColonias().isEmpty()) {
+            return;
+        }
         int idGestor = Consola.lerInteiro("ID do gestor: ");
-        String nomeColonia = Consola.lerTextoObrigatorio("Nome da colónia de destino: ");
-        // todo: ligar gestor a colonia
-        System.out.println("Pré-visualização: associar gestor #" + idGestor + " à colónia \"" + nomeColonia + "\".");
-        System.out.println("Em desenvolvimento: associação será ligada ao backend.");
+        System.out.println("Colónias disponíveis:");
+        for (Colonia c : sistema.getColonias()) {
+            System.out.println("  ID " + c.getId() + " - " + c.getNome() + " (" + c.getPlaneta() + ")");
+        }
+        int idColonia = Consola.lerInteiro("ID da colónia de destino: ");
+
+        if (sistema.associarGestorAColonia(idGestor, idColonia)) {
+            System.out.println("Gestor associado à colónia com sucesso.");
+        } else {
+            System.out.println("Erro: verifique se o ID do gestor e da colónia são válidos.");
+        }
         Consola.pausar();
     }
 
-    // submenu para edicao e criacao de coloniis
-     
+    // submenu para edição e criação de colónias
     private void gerirColonias() {
         int opcao;
         do {
@@ -223,10 +303,10 @@ public class MenuAdmin implements Menu {
             opcao = Consola.lerOpcao("Opção: ", 0, 4);
 
             switch (opcao) {
-                case 1 -> criarColoniaPlaceholder();
-                case 2 -> listarColoniasPlaceholder();
-                case 3 -> editarColoniaPlaceholder();
-                case 4 -> removerColoniaPlaceholder();
+                case 1 -> criarColonia();
+                case 2 -> listarColonias();
+                case 3 -> editarColonia();
+                case 4 -> removerColonia();
                 case 0 -> {
                     // volta ao menu do admin
                 }
@@ -234,40 +314,62 @@ public class MenuAdmin implements Menu {
         } while (opcao != 0);
     }
 
-    private void criarColoniaPlaceholder() {
+    private void criarColonia() {
         Consola.titulo("Criar Nova Colónia");
         String nome = Consola.lerTextoObrigatorio("Nome da colónia: ");
         String planeta = Consola.lerTextoObrigatorio("Planeta: ");
-        // todo: criar colonia no backend
-        System.out.println("Dados recolhidos: Colónia \"" + nome + "\" em " + planeta + ".");
-        System.out.println("Em desenvolvimento: criação será ligada ao GestorColonias no backend.");
+        if (sistema.criarColonia(nome, planeta)) {
+            System.out.println("Colónia \"" + nome + "\" criada com sucesso.");
+        } else {
+            System.out.println("Erro: já existe uma colónia com esse nome ou os dados são inválidos.");
+        }
         Consola.pausar();
     }
 
-    private void listarColoniasPlaceholder() {
+    private void listarColonias() {
         Consola.titulo("Colónias Registadas");
-        // todo: mostrar as colonias todas
-        System.out.println("Em desenvolvimento: listagem de colónias será ligada ao backend.");
+        List<Colonia> colonias = sistema.getColonias();
+        if (colonias.isEmpty()) {
+            System.out.println("Não existem colónias registadas.");
+        } else {
+            for (Colonia c : colonias) {
+                System.out.println(c);
+            }
+        }
         Consola.pausar();
     }
 
-    private void editarColoniaPlaceholder() {
+    private void editarColonia() {
         Consola.titulo("Editar Colónia");
+        listarColonias();
+        if (sistema.getColonias().isEmpty()) {
+            return;
+        }
         int id = Consola.lerInteiro("ID da colónia a editar: ");
         String novoNome = Consola.lerTextoObrigatorio("Novo nome da colónia: ");
         String novoPlaneta = Consola.lerTextoObrigatorio("Novo planeta: ");
-        // todo: procurar colonia pelo id e editar
-        System.out.println("Pré-visualização: colónia #" + id + " -> \"" + novoNome + "\" (" + novoPlaneta + ").");
-        System.out.println("Em desenvolvimento: edição será ligada ao backend.");
+
+        if (sistema.editarColonia(id, novoNome, novoPlaneta)) {
+            System.out.println("Colónia atualizada com sucesso.");
+        } else {
+            System.out.println("Erro: colónia não encontrada ou nome já em uso.");
+        }
         Consola.pausar();
     }
 
-    private void removerColoniaPlaceholder() {
+    private void removerColonia() {
         Consola.titulo("Remover Colónia");
+        listarColonias();
+        if (sistema.getColonias().isEmpty()) {
+            return;
+        }
         int id = Consola.lerInteiro("ID da colónia a remover: ");
         if (Consola.confirmar("Tem a certeza que deseja remover a colónia #" + id + "?")) {
-            // todo: apagar colonia (ver se n tem habitantes)
-            System.out.println("Em desenvolvimento: remoção será ligada ao backend.");
+            if (sistema.removerColonia(id)) {
+                System.out.println("Colónia removida com sucesso.");
+            } else {
+                System.out.println("Erro: a colónia não existe ou ainda tem habitantes/missões associadas.");
+            }
         } else {
             System.out.println("Operação cancelada.");
         }
@@ -278,13 +380,16 @@ public class MenuAdmin implements Menu {
     private void monitorizarEstatisticas() {
         Consola.titulo("Estatísticas Globais e Progresso");
         int totalAdmins = 0;
+        int totalGestores = 0;
         int totalCientistas = 0;
         int totalEngenheiros = 0;
         int totalExploradores = 0;
 
-        for (User u : utilizadores) {
+        for (User u : sistema.getUsers()) {
             if (u instanceof Admin) {
                 totalAdmins++;
+            } else if (u instanceof GestorColonia) {
+                totalGestores++;
             } else if (u instanceof Cientista) {
                 totalCientistas++;
             } else if (u instanceof Engenheiro) {
@@ -297,16 +402,18 @@ public class MenuAdmin implements Menu {
         int totalHabitantes = totalCientistas + totalEngenheiros + totalExploradores;
         System.out.println("Utilizadores:");
         System.out.println("  Administradores: " + totalAdmins);
+        System.out.println("  Gestores:        " + totalGestores);
         System.out.println("  Habitantes:      " + totalHabitantes
                 + " (Cientistas: " + totalCientistas
                 + ", Engenheiros: " + totalEngenheiros
                 + ", Exploradores: " + totalExploradores + ")");
         System.out.println();
-        // todo: trocar estes 0 pelos valores reais
         System.out.println("Colónias, Missões e Descobertas:");
-        System.out.println("  Colónias registadas:  0 (em desenvolvimento)");
-        System.out.println("  Missões em curso:     0 (em desenvolvimento)");
-        System.out.println("  Descobertas totais:   0 (em desenvolvimento)");
+        System.out.println("  Colónias registadas: " + sistema.getColonias().size());
+        System.out.println("  Missões planeadas:   " + sistema.getTotalMissoesPorEstado(EstadoMissao.PLANEADA));
+        System.out.println("  Missões em curso:    " + sistema.getTotalMissoesPorEstado(EstadoMissao.EM_CURSO));
+        System.out.println("  Missões concluídas:  " + sistema.getTotalMissoesPorEstado(EstadoMissao.CONCLUIDA));
+        System.out.println("  Descobertas totais:  " + sistema.getDescobertas().size());
         Consola.pausar();
     }
 }
